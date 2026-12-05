@@ -1,4 +1,4 @@
-SnowDuel Android APK v1.3
+SnowDuel Android APK v1.3 — rebuild trigger
 
 The Android project is in this directory.
 The release APK is built from app/src/main/assets/index.html and the Android WebView wrapper.
