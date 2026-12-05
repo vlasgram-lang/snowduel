@@ -118,12 +118,10 @@
       display: block;
     }
 
-    /* Edge gesture zones: hands stay at the outer edges, arena stays clear. */
+    /* Visible, independent touch controls for two players on one landscape tablet. */
     #controls {
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
       z-index: 15;
       pointer-events: none;
       overflow: hidden;
@@ -131,92 +129,91 @@
     }
     .ctrl-cluster {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      display: flex;
+      align-items: flex-end;
+      gap: clamp(10px, 1.5vw, 22px);
+      width: calc(50% - 24px);
+      max-width: 560px;
       pointer-events: none;
-      transition: opacity 0.15s ease;
     }
-    .player-touch-zone {
-      position: absolute;
-      top: 18%;
-      height: 64%;
-      width: 24%;
+    #ctrlP1 { left: max(14px, env(safe-area-inset-left)); justify-content: flex-start; }
+    #ctrlP2 { right: max(14px, env(safe-area-inset-right)); justify-content: flex-end; }
+    .action-pad {
+      display: grid;
+      grid-template-columns: repeat(2, clamp(48px, 5.5vw, 66px));
+      grid-template-rows: repeat(2, clamp(44px, 5vw, 60px));
+      gap: 7px;
       pointer-events: auto;
       touch-action: none;
-      background: transparent;
-      border: 0;
-      -webkit-tap-highlight-color: transparent;
     }
-    #moveP1 { left: 0; }
-    #moveP2 { right: 0; }
-    .throw-wrap {
-      position: absolute;
-      bottom: max(14px, env(safe-area-inset-bottom));
-      width: clamp(82px, 9vw, 112px);
-      height: clamp(82px, 9vw, 112px);
-      pointer-events: auto;
-    }
-    #ctrlP1 .throw-wrap { left: max(14px, env(safe-area-inset-left)); }
-    #ctrlP2 .throw-wrap { right: max(14px, env(safe-area-inset-right)); }
-    .charge-ring {
-      position: absolute;
-      inset: -4px;
-      width: 100%;
-      height: 100%;
-      transform: rotate(-90deg);
-      pointer-events: none;
-    }
-    .charge-ring circle { fill: none; stroke-width: 4; stroke-linecap: round; }
     .touch-btn {
       display: flex;
       align-items: center;
       justify-content: center;
       width: 100%;
       height: 100%;
-      border-radius: 50%;
+      min-width: 0;
+      min-height: 0;
+      padding: 0;
+      border-radius: 15px;
       border: 2px solid rgba(255,255,255,0.72);
       color: #fff;
-      font-size: clamp(28px, 4vw, 40px);
+      font-size: clamp(20px, 2.4vw, 30px);
+      line-height: 1;
       font-weight: 800;
       cursor: pointer;
       touch-action: none;
       -webkit-tap-highlight-color: transparent;
-      box-shadow: 0 5px 18px rgba(0,0,0,0.32);
-      transition: transform 0.08s ease, filter 0.08s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.32);
+      user-select: none;
+      -webkit-user-select: none;
     }
+    .action-btn { background: rgba(30, 43, 76, 0.88); }
+    .action-btn.jump { background: rgba(39, 104, 184, 0.94); }
+    .action-btn.duck { background: rgba(65, 76, 105, 0.94); }
+    .throw-wrap {
+      width: clamp(70px, 7.2vw, 88px);
+      height: clamp(70px, 7.2vw, 88px);
+      flex: 0 0 auto;
+      position: relative;
+      pointer-events: auto;
+    }
+    .charge-ring {
+      position: absolute;
+      inset: -5px;
+      width: calc(100% + 10px);
+      height: calc(100% + 10px);
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+    .charge-ring circle { fill: none; stroke-width: 4; stroke-linecap: round; }
     .throw-btn {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      font-size: clamp(27px, 3vw, 38px);
       background: radial-gradient(circle at 35% 30%, #70b6ff, #2459bd 78%);
-      border-color: rgba(190,225,255,0.9);
+      border-color: rgba(190,225,255,0.95);
     }
     .throw-btn.p2 {
       background: radial-gradient(circle at 35% 30%, #ff9aa3, #b92c42 78%);
-      border-color: rgba(255,205,210,0.9);
+      border-color: rgba(255,205,210,0.95);
     }
     .touch-btn:active, .touch-btn.pressed {
       transform: scale(0.92);
       filter: brightness(1.18);
     }
-    .move-hint {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%,-50%);
-      color: rgba(255,255,255,0.0);
-      pointer-events: none;
-      font-size: 12px;
-    }
-    @media (max-width: 600px) {
-      .throw-wrap { width: clamp(76px, 12vw, 94px); height: clamp(76px, 12vw, 94px); }
-    }
-
-    html.low-end .joystick-base,
     html.low-end .touch-btn {
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.28);
     }
-
+    @media (max-width: 700px) {
+      .ctrl-cluster { gap: 6px; width: calc(50% - 12px); }
+      .action-pad { grid-template-columns: repeat(2, 44px); grid-template-rows: repeat(2, 42px); gap: 5px; }
+      .throw-wrap { width: 62px; height: 62px; }
+      .touch-btn { border-radius: 12px; font-size: 21px; }
+      .throw-btn { border-radius: 50%; font-size: 27px; }
+    }
     /* Overlay Modal (Start / Round Over) */
     #overlay {
       position: absolute;
@@ -327,25 +324,35 @@
 
   <canvas id="gameCanvas"></canvas>
 
-  <div id="controls">
-    <div class="ctrl-cluster" id="ctrlP1">
-      <div class="player-touch-zone" id="moveP1" data-player="1" aria-label="Управление игроком 1"></div>
+  <div id="controls" aria-label="Игровое управление">
+    <div class="ctrl-cluster" id="ctrlP1" aria-label="Управление белым игроком">
       <div class="throw-wrap">
         <svg class="charge-ring" viewBox="0 0 82 82" aria-hidden="true">
-          <circle cx="41" cy="41" r="37" stroke="rgba(255,255,255,0.18)" />
+          <circle cx="41" cy="41" r="37" stroke="rgba(255,255,255,0.22)" />
           <circle id="ring1" cx="41" cy="41" r="37" stroke="#9ed4ff" stroke-dasharray="232.5" stroke-dashoffset="232.5" />
         </svg>
-        <button class="touch-btn throw-btn" data-p="1" data-act="throw" title="Удерживай для непрерывного броска">❄</button>
+        <button class="touch-btn throw-btn" data-p="1" data-act="throw" aria-label="Бросок игрока 1">❄</button>
+      </div>
+      <div class="action-pad">
+        <button class="touch-btn action-btn jump" data-p="1" data-act="jump" aria-label="Прыжок игрока 1">↑</button>
+        <button class="touch-btn action-btn duck" data-p="1" data-act="duck" aria-label="Присесть игрока 1">↓</button>
+        <button class="touch-btn action-btn" data-p="1" data-act="left" aria-label="Влево игрока 1">←</button>
+        <button class="touch-btn action-btn" data-p="1" data-act="right" aria-label="Вправо игрока 1">→</button>
       </div>
     </div>
-    <div class="ctrl-cluster" id="ctrlP2">
-      <div class="player-touch-zone" id="moveP2" data-player="2" aria-label="Управление игроком 2"></div>
+    <div class="ctrl-cluster" id="ctrlP2" aria-label="Управление чёрным игроком">
+      <div class="action-pad">
+        <button class="touch-btn action-btn jump" data-p="2" data-act="jump" aria-label="Прыжок игрока 2">↑</button>
+        <button class="touch-btn action-btn duck" data-p="2" data-act="duck" aria-label="Присесть игрока 2">↓</button>
+        <button class="touch-btn action-btn" data-p="2" data-act="left" aria-label="Влево игрока 2">←</button>
+        <button class="touch-btn action-btn" data-p="2" data-act="right" aria-label="Вправо игрока 2">→</button>
+      </div>
       <div class="throw-wrap">
         <svg class="charge-ring" viewBox="0 0 82 82" aria-hidden="true">
-          <circle cx="41" cy="41" r="37" stroke="rgba(255,255,255,0.18)" />
+          <circle cx="41" cy="41" r="37" stroke="rgba(255,255,255,0.22)" />
           <circle id="ring2" cx="41" cy="41" r="37" stroke="#ffb0b8" stroke-dasharray="232.5" stroke-dashoffset="232.5" />
         </svg>
-        <button class="touch-btn p2 throw-btn" data-p="2" data-act="throw" title="Удерживай для непрерывного броска">❄</button>
+        <button class="touch-btn throw-btn p2" data-p="2" data-act="throw" aria-label="Бросок игрока 2">❄</button>
       </div>
     </div>
   </div>
@@ -664,104 +671,35 @@
     try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
   }
 
-  // Invisible edge gesture zones. Each player owns one outer 24% lane.
-  // Hold in the left/right half to move; swipe up to jump or down to duck.
-  document.querySelectorAll('.player-touch-zone').forEach((zone) => {
-    const pNum = zone.dataset.player;
-    const player = () => (pNum === '1' ? p1 : p2);
-    let activePid = null;
-    let startX = 0;
-    let startY = 0;
-    let gesture = 'move';
-    let duckActive = false;
-
-    function setMoveFromX(x) {
-      const rect = zone.getBoundingClientRect();
-      const mid = rect.left + rect.width * 0.5;
-      const pl = player();
-      pl.input.left = x < mid;
-      pl.input.right = x >= mid;
-    }
-    function clearGesture() {
-      const pl = player();
-      pl.input.left = false;
-      pl.input.right = false;
-      pl.input.duck = false;
-      duckActive = false;
-      gesture = 'move';
-    }
-    zone.addEventListener('pointerdown', (e) => {
-      if (activePid !== null) return;
-      e.preventDefault();
-      ensureAudio();
-      activePid = e.pointerId;
-      startX = e.clientX;
-      startY = e.clientY;
-      gesture = 'move';
-      setMoveFromX(e.clientX);
-      try { zone.setPointerCapture(e.pointerId); } catch (_) {}
-    });
-    zone.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== activePid) return;
-      e.preventDefault();
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
-      if (gesture === 'move' && Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx) * 1.15) {
-        if (dy < 0) {
-          gesture = 'jump';
-          const pl = player();
-          pl.input.left = false;
-          pl.input.right = false;
-          if (running && pl.y >= GROUND_Y - 1) {
-            pl.vy = -590;
-            playJumpSound();
-            vibrateTap(8);
-          }
-        } else {
-          gesture = 'duck';
-          duckActive = true;
-          const pl = player();
-          pl.input.left = false;
-          pl.input.right = false;
-          pl.input.duck = true;
-          vibrateTap(8);
-        }
-      } else if (gesture === 'move') {
-        setMoveFromX(e.clientX);
-      }
-    });
-    const finishGesture = (e) => {
-      if (e.pointerId !== activePid) return;
-      e.preventDefault();
-      activePid = null;
-      clearGesture();
-    };
-    zone.addEventListener('pointerup', finishGesture);
-    zone.addEventListener('pointercancel', finishGesture);
-    zone.addEventListener('lostpointercapture', finishGesture);
-  });
-
-  // Multi-touch pointer bindings for action buttons
+  // Visible controls use independent pointer captures, so both players can act simultaneously.
   document.querySelectorAll('.touch-btn').forEach((btn) => {
-    const pNum = btn.dataset.p;
-    const act = btn.dataset.act;
-    const targetPlayer = () => (pNum === '1' ? p1 : p2);
+    const playerId = btn.dataset.p;
+    const action = btn.dataset.act;
+    const targetPlayer = () => (playerId === '1' ? p1 : p2);
+    let activePointer = null;
 
     btn.addEventListener('pointerdown', (e) => {
+      if (activePointer !== null) return;
       e.preventDefault();
+      activePointer = e.pointerId;
       ensureAudio();
       btn.classList.add('pressed');
-      vibrateTap(10);
+      vibrateTap(8);
       try { btn.setPointerCapture(e.pointerId); } catch (_) {}
-      setAction(targetPlayer(), act, true);
+      setAction(targetPlayer(), action, true);
     });
-    const endFn = (e) => {
+
+    const finish = (e) => {
+      if (activePointer !== e.pointerId) return;
       e.preventDefault();
+      activePointer = null;
       btn.classList.remove('pressed');
-      setAction(targetPlayer(), act, false);
+      setAction(targetPlayer(), action, false);
     };
-    btn.addEventListener('pointerup', endFn);
-    btn.addEventListener('pointercancel', endFn);
+    btn.addEventListener('pointerup', finish);
+    btn.addEventListener('pointercancel', finish);
+    btn.addEventListener('lostpointercapture', finish);
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
   });
 
   // Keyboard bindings
