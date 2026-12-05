@@ -119,29 +119,43 @@
     }
 
     /* Native Android Multi-Touch Gamepad Overlay */
+    /* Two independent player pads, anchored to the lower player lanes.
+       Fixed positioning avoids WebView/flex containing-block quirks on Android. */
     #controls {
-      position: absolute;
-      bottom: max(12px, env(safe-area-inset-bottom));
-      left: max(14px, env(safe-area-inset-left));
-      right: max(14px, env(safe-area-inset-right));
-      z-index: 10;
-      display: flex;
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      display: grid;
+      grid-template-columns: 40% 40%;
       justify-content: space-between;
-      align-items: flex-end;
+      align-items: end;
+      padding: 0 0 max(14px, env(safe-area-inset-bottom));
       pointer-events: none;
+      box-sizing: border-box;
     }
     .ctrl-cluster {
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       align-items: center;
-      gap: 12px;
+      gap: clamp(8px, 1.4vw, 16px);
+      width: max-content;
+      max-width: 100%;
       pointer-events: auto;
     }
+    #ctrlP1 { grid-column: 1; justify-self: center; }
+    #ctrlP2 { grid-column: 2; justify-self: center; }
+    /* Player 1: stick toward the outside, throw toward the arena.
+       Player 2 mirrors that arrangement. */
+    #ctrlP1 .joystick-base { order: 1; }
+    #ctrlP1 .throw-wrap { order: 2; }
+    #ctrlP2 .throw-wrap { order: 1; }
+    #ctrlP2 .joystick-base { order: 2; }
     /* Virtual Analog Stick */
     .joystick-base {
       position: relative;
-      width: 104px;
-      height: 104px;
+      flex: 0 0 auto;
+      width: clamp(78px, 8vw, 104px);
+      height: clamp(78px, 8vw, 104px);
       border-radius: 50%;
       background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(15,21,42,0.52) 100%);
       border: 2px solid rgba(255, 255, 255, 0.22);
@@ -151,6 +165,14 @@
       align-items: center;
       justify-content: center;
       touch-action: none;
+    }
+    .joystick-base.p1 {
+      border-color: rgba(126, 190, 255, 0.72);
+      background: radial-gradient(circle, rgba(78,149,255,0.20), rgba(15,21,42,0.72));
+    }
+    .joystick-base.p2 {
+      border-color: rgba(255, 133, 144, 0.72);
+      background: radial-gradient(circle, rgba(255,71,87,0.20), rgba(15,21,42,0.72));
     }
     .joystick-arrows {
       position: absolute;
@@ -216,14 +238,15 @@
     }
     .throw-wrap {
       position: relative;
-      width: 74px;
-      height: 74px;
+      flex: 0 0 auto;
+      width: clamp(58px, 6vw, 74px);
+      height: clamp(58px, 6vw, 74px);
     }
     .charge-ring {
       position: absolute;
       inset: -4px;
-      width: 82px;
-      height: 82px;
+      width: 100%;
+      height: 100%;
       transform: rotate(-90deg);
       pointer-events: none;
     }
@@ -233,8 +256,8 @@
       stroke-linecap: round;
     }
     .throw-btn {
-      width: 74px;
-      height: 74px;
+      width: 100%;
+      height: 100%;
       border-radius: 50%;
       font-size: 24px;
       background: radial-gradient(circle at 35% 30%, rgba(76, 142, 255, 0.92), rgba(28, 76, 170, 0.88));
@@ -335,13 +358,11 @@
       line-height: 1.4;
     }
     @media (max-width: 600px) {
-      .joystick-base { width: 84px; height: 84px; }
-      .joystick-knob { width: 38px; height: 38px; }
+      .joystick-knob { width: 36px; height: 36px; }
       .touch-btn { width: 42px; height: 42px; font-size: 13px; }
-      .throw-wrap { width: 62px; height: 62px; }
-      .charge-ring { width: 70px; height: 70px; }
-      .throw-btn { width: 62px; height: 62px; font-size: 20px; }
+      .throw-btn { font-size: 20px; }
       .hp-pip { width: 8px; height: 7px; }
+      #controls { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
     }
   </style>
 </head>
@@ -376,7 +397,7 @@
         </svg>
         <button class="touch-btn throw-btn" data-p="1" data-act="throw" title="Удерживай для броска">❄</button>
       </div>
-      <div class="joystick-base" data-stick="1" id="stick1">
+      <div class="joystick-base p1" data-stick="1" id="stick1">
         <div class="joystick-arrows">
           <span class="a-u">▲</span><span class="a-d">▼</span><span class="a-l">◄</span><span class="a-r">►</span>
         </div>
@@ -393,7 +414,7 @@
         </svg>
         <button class="touch-btn p2 throw-btn" data-p="2" data-act="throw" title="Удерживай для броска">❄</button>
       </div>
-      <div class="joystick-base" data-stick="2" id="stick2">
+      <div class="joystick-base p2" data-stick="2" id="stick2">
         <div class="joystick-arrows">
           <span class="a-u">▲</span><span class="a-d">▼</span><span class="a-l">◄</span><span class="a-r">►</span>
         </div>
@@ -436,7 +457,7 @@
   const DEVICE_MEMORY = navigator.deviceMemory || 4;
   const CPU_CORES = navigator.hardwareConcurrency || 4;
   const LOW_END_DEVICE = DEVICE_MEMORY <= 3 || CPU_CORES <= 4;
-  const MAX_RENDER_DPR = LOW_END_DEVICE ? 1.0 : 1.5;
+  const MAX_RENDER_DPR = LOW_END_DEVICE ? 0.9 : 1.25;
   const TARGET_FRAME_MS = LOW_END_DEVICE ? 1000 / 30 : 1000 / 60;
   document.documentElement.classList.toggle('low-end', LOW_END_DEVICE);
 
@@ -585,7 +606,7 @@
   let shakeAmp = 0;
   let hitStop = 0;
 
-  const snowflakes = Array.from({ length: LOW_END_DEVICE ? 36 : 64 }, () => ({
+  const snowflakes = Array.from({ length: LOW_END_DEVICE ? 28 : 48 }, () => ({
     x: Math.random() * VW,
     y: Math.random() * (GROUND_Y - 20),
     r: 1.5 + Math.random() * 4.5,
@@ -907,7 +928,9 @@
   // PHYSICS & UPDATE LOOP
   // =========================================================================
   function spawnBurst(x, y, count, color = '#f4f8ff') {
-    for (let i = 0; i < count; i++) {
+    // Keep transient effects bounded on older tablets.
+    const allowed = Math.min(count, Math.max(0, 120 - particles.length));
+    for (let i = 0; i < allowed; i++) {
       const ang = Math.random() * Math.PI * 2;
       const spd = 80 + Math.random() * 320;
       particles.push({
@@ -983,7 +1006,7 @@
     for (let i = snowballs.length - 1; i >= 0; i--) {
       const b = snowballs[i];
       b.trail.push({ x: b.x, y: b.y, r: b.r });
-      if (b.trail.length > 6) b.trail.shift();
+      if (b.trail.length > 4) b.trail.shift();
 
       b.vy += 680 * dt;
       b.x += b.vx * dt;
