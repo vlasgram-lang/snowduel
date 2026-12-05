@@ -123,14 +123,16 @@
        Fixed positioning avoids WebView/flex containing-block quirks on Android. */
     #controls {
       position: fixed;
-      inset: 0;
+      left: 0;
+      top: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
       z-index: 15;
-      display: grid;
-      grid-template-columns: 40% 40%;
-      justify-content: space-between;
-      align-items: end;
-      padding: 0 0 max(14px, env(safe-area-inset-bottom));
+      display: block;
+      padding: 0;
       pointer-events: none;
+      overflow: hidden;
       box-sizing: border-box;
     }
     .ctrl-cluster {
@@ -142,8 +144,14 @@
       max-width: 100%;
       pointer-events: auto;
     }
-    #ctrlP1 { grid-column: 1; justify-self: center; }
-    #ctrlP2 { grid-column: 2; justify-self: center; }
+    #ctrlP1, #ctrlP2 {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform: translateX(-50%);
+      justify-self: auto;
+      max-width: 48vw;
+    }
     /* Player 1: stick toward the outside, throw toward the arena.
        Player 2 mirrors that arrangement. */
     #ctrlP1 .joystick-base { order: 1; }
@@ -362,7 +370,7 @@
       .touch-btn { width: 42px; height: 42px; font-size: 13px; }
       .throw-btn { font-size: 20px; }
       .hp-pip { width: 8px; height: 7px; }
-      #controls { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+      #controls { padding: 0; }
     }
   </style>
 </head>
@@ -452,6 +460,38 @@
   const VH = 720;
   const GROUND_Y = 595;
   const MAX_HP = 10;
+
+  // Anchor each touch pad to its own half of the actual 16:9 arena.
+  // This follows the canvas letterboxing in both portrait and landscape,
+  // instead of relying on CSS grid sizing (which varies in Android WebView).
+  const controlsEl = document.getElementById('controls');
+  const ctrlP1El = document.getElementById('ctrlP1');
+  const ctrlP2El = document.getElementById('ctrlP2');
+  let controlsLayoutKey = '';
+  function layoutControls() {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const scale = Math.min(rect.width / VW, rect.height / VH);
+    const arenaWidth = VW * scale;
+    const arenaHeight = VH * scale;
+    const ox = rect.left + (rect.width - arenaWidth) * 0.5;
+    const oy = rect.top + (rect.height - arenaHeight) * 0.5;
+    const groundY = oy + GROUND_Y * scale;
+    const safeBottom = Math.max(8, Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-bottom')) || 8);
+    const top = Math.min(groundY + 8, oy + arenaHeight - 104);
+    const left1 = ox + arenaWidth * 0.25;
+    const left2 = ox + arenaWidth * 0.75;
+    const key = [rect.width, rect.height, rect.left, rect.top, scale, left1, left2, top, safeBottom].join('|');
+    if (key === controlsLayoutKey) return;
+    controlsLayoutKey = key;
+    ctrlP1El.style.left = left1 + 'px';
+    ctrlP2El.style.left = left2 + 'px';
+    ctrlP1El.style.top = top + 'px';
+    ctrlP2El.style.top = top + 'px';
+  }
+  window.addEventListener('resize', layoutControls, { passive: true });
+  window.addEventListener('orientationchange', () => requestAnimationFrame(layoutControls), { passive: true });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', layoutControls, { passive: true });
 
   // Adaptive rendering profile: preserve gameplay while limiting GPU load on weaker devices.
   const DEVICE_MEMORY = navigator.deviceMemory || 4;
@@ -1434,6 +1474,7 @@
   });
 
   window.addEventListener('load', () => {
+    layoutControls();
     updateHud();
     render();
     if (!document.hidden && !rafId) rafId = requestAnimationFrame(loop);
