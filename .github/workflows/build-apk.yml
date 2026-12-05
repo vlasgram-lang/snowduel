@@ -6,7 +6,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: snowduel-apk-${{ github.ref }}
@@ -29,6 +29,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Set up stable test signing key
+        shell: bash
+        run: |
+          base64 --decode snowduel-debug.keystore.b64 > app/snowduel-debug.keystore
+          test -s app/snowduel-debug.keystore
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -37,7 +43,7 @@ jobs:
       - name: Build APKs
         run: gradle assembleDebug assembleRelease --no-daemon --stacktrace
 
-      - name: Verify release APK structure and signatures
+      - name: Verify release APK
         shell: bash
         run: |
           APK="app/build/outputs/apk/release/app-release.apk"
@@ -47,10 +53,10 @@ jobs:
           test -n "$APKSIGNER"
           "$APKSIGNER" verify --verbose --print-certs "$APK"
 
-      - name: Upload installable APK
-        uses: actions/upload-artifact@v4
+      - name: Publish direct APK download
+        uses: softprops/action-gh-release@v2
         with:
-          name: SnowDuel-Android-v1.2
-          path: ItsTakeTwo_AndroidProject_with_CI/app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: error
-          retention-days: 30
+          tag_name: apk-${{ github.run_number }}
+          name: SnowDuel Android APK v1.3 (build ${{ github.run_number }})
+          make_latest: true
+          files: ItsTakeTwo_AndroidProject_with_CI/app/build/outputs/apk/release/app-release.apk
