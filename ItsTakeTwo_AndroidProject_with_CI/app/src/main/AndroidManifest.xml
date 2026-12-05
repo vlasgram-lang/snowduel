@@ -4,9 +4,12 @@
     <application
         android:allowBackup="true"
         android:hardwareAccelerated="true"
-        android:label="IT'S TAKE TWO"
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
         <activity
+            android:label="@string/app_name"
             android:name=".MainActivity"
             android:exported="true"
             android:screenOrientation="sensorLandscape"
