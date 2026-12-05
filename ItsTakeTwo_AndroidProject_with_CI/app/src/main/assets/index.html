@@ -118,139 +118,47 @@
       display: block;
     }
 
-    /* Native Android Multi-Touch Gamepad Overlay */
-    /* Two independent player pads, anchored to the lower player lanes.
-       Fixed positioning avoids WebView/flex containing-block quirks on Android. */
+    /* Edge gesture zones: hands stay at the outer edges, arena stays clear. */
     #controls {
       position: fixed;
-      left: 0;
-      top: 0;
-      width: 100vw;
-      height: 100vh;
-      height: 100dvh;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       z-index: 15;
-      display: block;
-      padding: 0;
       pointer-events: none;
       overflow: hidden;
-      box-sizing: border-box;
+      touch-action: none;
     }
     .ctrl-cluster {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0;
-      width: 38%;
-      max-width: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+    .player-touch-zone {
+      position: absolute;
+      top: 18%;
+      height: 64%;
+      width: 24%;
+      pointer-events: auto;
+      touch-action: none;
+      background: transparent;
+      border: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #moveP1 { left: 0; }
+    #moveP2 { right: 0; }
+    .throw-wrap {
+      position: absolute;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      width: clamp(82px, 9vw, 112px);
+      height: clamp(82px, 9vw, 112px);
       pointer-events: auto;
     }
-    #ctrlP1, #ctrlP2 {
-      position: absolute;
-      left: 0;
-      top: 0;
-      transform: none;
-      justify-self: auto;
-      max-width: none;
-    }
-    /* Player 1: stick toward the outside, throw toward the arena.
-       Player 2 mirrors that arrangement. */
-    #ctrlP1 .joystick-base { order: 1; }
-    #ctrlP1 .throw-wrap { order: 2; }
-    #ctrlP2 .throw-wrap { order: 1; }
-    #ctrlP2 .joystick-base { order: 2; }
-    /* Virtual Analog Stick */
-    .joystick-base {
-      position: relative;
-      flex: 0 0 auto;
-      width: clamp(84px, 8vw, 104px);
-      height: clamp(84px, 8vw, 104px);
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(15,21,42,0.52) 100%);
-      border: 2px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 0 0 14px rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      touch-action: none;
-    }
-    .joystick-base.p1 {
-      border-color: rgba(126, 190, 255, 0.72);
-      background: radial-gradient(circle, rgba(78,149,255,0.20), rgba(15,21,42,0.72));
-    }
-    .joystick-base.p2 {
-      border-color: rgba(255, 133, 144, 0.72);
-      background: radial-gradient(circle, rgba(255,71,87,0.20), rgba(15,21,42,0.72));
-    }
-    .joystick-arrows {
-      position: absolute;
-      inset: 7px;
-      pointer-events: none;
-      font-size: 10px;
-      color: rgba(255, 255, 255, 0.38);
-    }
-    .joystick-arrows span { position: absolute; }
-    .joystick-arrows .a-l { left: 4px; top: 50%; transform: translateY(-50%); }
-    .joystick-arrows .a-r { right: 4px; top: 50%; transform: translateY(-50%); }
-    .joystick-arrows .a-u { top: 2px; left: 50%; transform: translateX(-50%); }
-    .joystick-arrows .a-d { bottom: 2px; left: 50%; transform: translateX(-50%); }
-    .joystick-knob {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #c8d8f8 100%);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-      transition: transform 0.06s ease-out;
-      pointer-events: none;
-    }
-    .joystick-knob.p2 {
-      background: radial-gradient(circle at 35% 30%, #ffd5d9 0%, #e0636e 100%);
-    }
-    /* Circular Native Action Cluster */
-    .action-arc {
-      display: flex;
-      align-items: flex-end;
-      gap: 10px;
-    }
-    .action-col {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .touch-btn {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(255, 255, 255, 0.26);
-      background: rgba(16, 22, 44, 0.62);
-      backdrop-filter: blur(8px);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-      color: #f4f7ff;
-      font-size: 15px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      touch-action: none;
-      transition: transform 0.08s ease, background 0.12s ease;
-    }
-    .touch-btn:active, .touch-btn.pressed {
-      background: rgba(78, 149, 255, 0.55);
-      transform: scale(0.90);
-      border-color: rgba(160, 205, 255, 0.85);
-    }
-    .touch-btn.p2:active, .touch-btn.p2.pressed {
-      background: rgba(255, 71, 87, 0.55);
-      border-color: rgba(255, 160, 170, 0.85);
-    }
-    .throw-wrap {
-      position: relative;
-      flex: 0 0 auto;
-      width: clamp(82px, 7.2vw, 96px);
-      height: clamp(82px, 7.2vw, 96px);
-    }
+    #ctrlP1 .throw-wrap { left: max(14px, env(safe-area-inset-left)); }
+    #ctrlP2 .throw-wrap { right: max(14px, env(safe-area-inset-right)); }
     .charge-ring {
       position: absolute;
       inset: -4px;
@@ -259,24 +167,47 @@
       transform: rotate(-90deg);
       pointer-events: none;
     }
-    .charge-ring circle {
-      fill: none;
-      stroke-width: 4;
-      stroke-linecap: round;
-    }
-    .throw-btn {
+    .charge-ring circle { fill: none; stroke-width: 4; stroke-linecap: round; }
+    .touch-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      font-size: 30px;
-      background: radial-gradient(circle at 35% 30%, rgba(76, 142, 255, 0.92), rgba(28, 76, 170, 0.88));
-      border: 2px solid rgba(170, 210, 255, 0.7);
-      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+      border: 2px solid rgba(255,255,255,0.72);
+      color: #fff;
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: 0 5px 18px rgba(0,0,0,0.32);
+      transition: transform 0.08s ease, filter 0.08s ease;
+    }
+    .throw-btn {
+      background: radial-gradient(circle at 35% 30%, #70b6ff, #2459bd 78%);
+      border-color: rgba(190,225,255,0.9);
     }
     .throw-btn.p2 {
-      background: radial-gradient(circle at 35% 30%, rgba(255, 92, 108, 0.92), rgba(175, 32, 46, 0.88));
-      border-color: rgba(255, 165, 175, 0.7);
-      box-shadow: 0 6px 20px rgba(220, 38, 38, 0.45);
+      background: radial-gradient(circle at 35% 30%, #ff9aa3, #b92c42 78%);
+      border-color: rgba(255,205,210,0.9);
+    }
+    .touch-btn:active, .touch-btn.pressed {
+      transform: scale(0.92);
+      filter: brightness(1.18);
+    }
+    .move-hint {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%,-50%);
+      color: rgba(255,255,255,0.0);
+      pointer-events: none;
+      font-size: 12px;
+    }
+    @media (max-width: 600px) {
+      .throw-wrap { width: clamp(76px, 12vw, 94px); height: clamp(76px, 12vw, 94px); }
     }
 
     html.low-end .joystick-base,
@@ -397,37 +328,24 @@
   <canvas id="gameCanvas"></canvas>
 
   <div id="controls">
-    <!-- Left Player: Throw ABOVE 4-way Joystick -->
-    <div class="ctrl-cluster left" id="ctrlP1">
+    <div class="ctrl-cluster" id="ctrlP1">
+      <div class="player-touch-zone" id="moveP1" data-player="1" aria-label="Управление игроком 1"></div>
       <div class="throw-wrap">
-        <svg class="charge-ring" viewBox="0 0 82 82">
-          <circle cx="41" cy="41" r="37" stroke="rgba(255,255,255,0.12)" />
-          <circle id="ring1" cx="41" cy="41" r="37" stroke="#7ec8ff" stroke-dasharray="232.5" stroke-dashoffset="232.5" />
+        <svg class="charge-ring" viewBox="0 0 82 82" aria-hidden="true">
+          <circle cx="41" cy="41" r="37" stroke="rgba(255,255,255,0.18)" />
+          <circle id="ring1" cx="41" cy="41" r="37" stroke="#9ed4ff" stroke-dasharray="232.5" stroke-dashoffset="232.5" />
         </svg>
-        <button class="touch-btn throw-btn" data-p="1" data-act="throw" title="Удерживай для броска">❄</button>
-      </div>
-      <div class="joystick-base p1" data-stick="1" id="stick1">
-        <div class="joystick-arrows">
-          <span class="a-u">▲</span><span class="a-d">▼</span><span class="a-l">◄</span><span class="a-r">►</span>
-        </div>
-        <div class="joystick-knob" id="knob1"></div>
+        <button class="touch-btn throw-btn" data-p="1" data-act="throw" title="Удерживай для непрерывного броска">❄</button>
       </div>
     </div>
-
-    <!-- Right Player: Throw ABOVE 4-way Joystick -->
-    <div class="ctrl-cluster right" id="ctrlP2">
+    <div class="ctrl-cluster" id="ctrlP2">
+      <div class="player-touch-zone" id="moveP2" data-player="2" aria-label="Управление игроком 2"></div>
       <div class="throw-wrap">
-        <svg class="charge-ring" viewBox="0 0 82 82">
-          <circle cx="41" cy="41" r="37" stroke="rgba(255,255,255,0.12)" />
-          <circle id="ring2" cx="41" cy="41" r="37" stroke="#ff8590" stroke-dasharray="232.5" stroke-dashoffset="232.5" />
+        <svg class="charge-ring" viewBox="0 0 82 82" aria-hidden="true">
+          <circle cx="41" cy="41" r="37" stroke="rgba(255,255,255,0.18)" />
+          <circle id="ring2" cx="41" cy="41" r="37" stroke="#ffb0b8" stroke-dasharray="232.5" stroke-dashoffset="232.5" />
         </svg>
-        <button class="touch-btn p2 throw-btn" data-p="2" data-act="throw" title="Удерживай для броска">❄</button>
-      </div>
-      <div class="joystick-base p2" data-stick="2" id="stick2">
-        <div class="joystick-arrows">
-          <span class="a-u">▲</span><span class="a-d">▼</span><span class="a-l">◄</span><span class="a-r">►</span>
-        </div>
-        <div class="joystick-knob p2" id="knob2"></div>
+        <button class="touch-btn p2 throw-btn" data-p="2" data-act="throw" title="Удерживай для непрерывного броска">❄</button>
       </div>
     </div>
   </div>
@@ -462,38 +380,10 @@
   const GROUND_Y = 595;
   const MAX_HP = 10;
 
-  // Anchor each touch pad to its own half of the actual 16:9 arena.
-  // This follows the canvas letterboxing in both portrait and landscape,
-  // instead of relying on CSS grid sizing (which varies in Android WebView).
+  // Edge gesture zones use viewport-relative CSS; recalc after rotation.
   const controlsEl = document.getElementById('controls');
-  const ctrlP1El = document.getElementById('ctrlP1');
-  const ctrlP2El = document.getElementById('ctrlP2');
-  let controlsLayoutKey = '';
   function layoutControls() {
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const scale = Math.min(rect.width / VW, rect.height / VH);
-    const arenaWidth = VW * scale;
-    const arenaHeight = VH * scale;
-    const ox = rect.left + (rect.width - arenaWidth) * 0.5;
-    const oy = rect.top + (rect.height - arenaHeight) * 0.5;
-    const groundY = oy + GROUND_Y * scale;
-    const safeBottom = Math.max(8, Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-bottom')) || 8);
-    const top = Math.min(groundY + 8, oy + arenaHeight - 104);
-    // Give each player a wide independent control lane. Stick stays at
-    // the outer edge; the large throw button sits much closer to center.
-    const laneWidth = arenaWidth * 0.38;
-    const left1 = ox + arenaWidth * 0.035;
-    const left2 = ox + arenaWidth * 0.585;
-    const key = [rect.width, rect.height, rect.left, rect.top, scale, left1, left2, top, safeBottom].join('|');
-    if (key === controlsLayoutKey) return;
-    controlsLayoutKey = key;
-    ctrlP1El.style.left = left1 + 'px';
-    ctrlP2El.style.left = left2 + 'px';
-    ctrlP1El.style.width = laneWidth + 'px';
-    ctrlP2El.style.width = laneWidth + 'px';
-    ctrlP1El.style.top = top + 'px';
-    ctrlP2El.style.top = top + 'px';
+    controlsEl.style.height = window.innerHeight + 'px';
   }
   window.addEventListener('resize', layoutControls, { passive: true });
   window.addEventListener('orientationchange', () => requestAnimationFrame(layoutControls), { passive: true });
@@ -774,63 +664,81 @@
     try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
   }
 
-  // Virtual Analog Thumbstick (multi-touch pointer capture)
-  document.querySelectorAll('.joystick-base').forEach((base) => {
-    const pNum = base.dataset.stick;
-    const knob = document.getElementById('knob' + pNum);
-    const targetPlayer = () => (pNum === '1' ? p1 : p2);
+  // Invisible edge gesture zones. Each player owns one outer 24% lane.
+  // Hold in the left/right half to move; swipe up to jump or down to duck.
+  document.querySelectorAll('.player-touch-zone').forEach((zone) => {
+    const pNum = zone.dataset.player;
+    const player = () => (pNum === '1' ? p1 : p2);
     let activePid = null;
+    let startX = 0;
+    let startY = 0;
+    let gesture = 'move';
+    let duckActive = false;
 
-    function updateStick(clientX, clientY) {
-      const rect = base.getBoundingClientRect();
-      const cx = rect.left + rect.width * 0.5;
-      const cy = rect.top + rect.height * 0.5;
-      const maxR = rect.width * 0.34;
-      let dx = clientX - cx;
-      let dy = clientY - cy;
-      const d = Math.hypot(dx, dy);
-      if (d > maxR) {
-        dx *= maxR / d;
-        dy *= maxR / d;
-      }
-      knob.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
-      const pl = targetPlayer();
-      const deadX = rect.width * 0.11;
-      const deadY = rect.height * 0.16;
-      pl.input.left = dx < -deadX;
-      pl.input.right = dx > deadX;
-      pl.input.duck = dy > deadY;
-      if (dy < -deadY && running && pl.y >= GROUND_Y - 1) {
-        pl.vy = -590;
-        vibrateTap(8);
-        playJumpSound();
-      }
+    function setMoveFromX(x) {
+      const rect = zone.getBoundingClientRect();
+      const mid = rect.left + rect.width * 0.5;
+      const pl = player();
+      pl.input.left = x < mid;
+      pl.input.right = x >= mid;
     }
-
-    base.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      ensureAudio();
-      activePid = e.pointerId;
-      try { base.setPointerCapture(e.pointerId); } catch (_) {}
-      vibrateTap(8);
-      updateStick(e.clientX, e.clientY);
-    });
-    base.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== activePid) return;
-      e.preventDefault();
-      updateStick(e.clientX, e.clientY);
-    });
-    const resetStick = (e) => {
-      if (e.pointerId !== activePid) return;
-      activePid = null;
-      knob.style.transform = 'translate(0px, 0px)';
-      const pl = targetPlayer();
+    function clearGesture() {
+      const pl = player();
       pl.input.left = false;
       pl.input.right = false;
       pl.input.duck = false;
+      duckActive = false;
+      gesture = 'move';
+    }
+    zone.addEventListener('pointerdown', (e) => {
+      if (activePid !== null) return;
+      e.preventDefault();
+      ensureAudio();
+      activePid = e.pointerId;
+      startX = e.clientX;
+      startY = e.clientY;
+      gesture = 'move';
+      setMoveFromX(e.clientX);
+      try { zone.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    zone.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== activePid) return;
+      e.preventDefault();
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (gesture === 'move' && Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx) * 1.15) {
+        if (dy < 0) {
+          gesture = 'jump';
+          const pl = player();
+          pl.input.left = false;
+          pl.input.right = false;
+          if (running && pl.y >= GROUND_Y - 1) {
+            pl.vy = -590;
+            playJumpSound();
+            vibrateTap(8);
+          }
+        } else {
+          gesture = 'duck';
+          duckActive = true;
+          const pl = player();
+          pl.input.left = false;
+          pl.input.right = false;
+          pl.input.duck = true;
+          vibrateTap(8);
+        }
+      } else if (gesture === 'move') {
+        setMoveFromX(e.clientX);
+      }
+    });
+    const finishGesture = (e) => {
+      if (e.pointerId !== activePid) return;
+      e.preventDefault();
+      activePid = null;
+      clearGesture();
     };
-    base.addEventListener('pointerup', resetStick);
-    base.addEventListener('pointercancel', resetStick);
+    zone.addEventListener('pointerup', finishGesture);
+    zone.addEventListener('pointercancel', finishGesture);
+    zone.addEventListener('lostpointercapture', finishGesture);
   });
 
   // Multi-touch pointer bindings for action buttons
@@ -1012,8 +920,13 @@
       pl.vy = 0;
     }
 
+    if (pl.input.throwHeld && !pl.charging && pl.cooldown <= 0) {
+      pl.charging = true;
+      pl.charge = 0.25;
+    }
     if (pl.charging) {
-      pl.charge = Math.min(1.0, pl.charge + dt * 1.15);
+      pl.charge = Math.min(1.0, pl.charge + dt * 1.7);
+      if (pl.charge >= 1) releaseThrow(pl);
     }
     pl.scarfPhase += dt * (4.5 + Math.abs(pl.vx) * 0.015);
   }
