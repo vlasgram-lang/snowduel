@@ -54,6 +54,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
-          name: SnowDuel Android APK v1.3 (build ${{ github.run_number }})
+          name: SnowDuel Android APK v1.4 (build ${{ github.run_number }})
           make_latest: true
           files: ItsTakeTwo_AndroidProject_with_CI/app/build/outputs/apk/release/app-release.apk
