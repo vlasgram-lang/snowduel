@@ -247,6 +247,13 @@
       box-shadow: 0 6px 20px rgba(220, 38, 38, 0.45);
     }
 
+    html.low-end .joystick-base,
+    html.low-end .touch-btn {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+    }
+
     /* Overlay Modal (Start / Round Over) */
     #overlay {
       position: absolute;
@@ -425,6 +432,15 @@
   const GROUND_Y = 595;
   const MAX_HP = 10;
 
+  // Adaptive rendering profile: preserve gameplay while limiting GPU load on weaker devices.
+  const DEVICE_MEMORY = navigator.deviceMemory || 4;
+  const CPU_CORES = navigator.hardwareConcurrency || 4;
+  const LOW_END_DEVICE = DEVICE_MEMORY <= 3 || CPU_CORES <= 4;
+  const MAX_RENDER_DPR = LOW_END_DEVICE ? 1.0 : 1.5;
+  const TARGET_FRAME_MS = LOW_END_DEVICE ? 1000 / 30 : 1000 / 60;
+  document.documentElement.classList.toggle('low-end', LOW_END_DEVICE);
+
+
   // =========================================================================
   // WEB AUDIO API SYNTHESIZER (No external audio files needed)
   // =========================================================================
@@ -569,7 +585,7 @@
   let shakeAmp = 0;
   let hitStop = 0;
 
-  const snowflakes = Array.from({ length: 85 }, () => ({
+  const snowflakes = Array.from({ length: LOW_END_DEVICE ? 36 : 64 }, () => ({
     x: Math.random() * VW,
     y: Math.random() * (GROUND_Y - 20),
     r: 1.5 + Math.random() * 4.5,
@@ -1277,7 +1293,7 @@
   }
 
   function render() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, MAX_RENDER_DPR);
     const rect = canvas.getBoundingClientRect();
     const cw = Math.max(1, Math.floor(rect.width * dpr));
     const ch = Math.max(1, Math.floor(rect.height * dpr));
@@ -1361,19 +1377,43 @@
   // MAIN LOOP
   // =========================================================================
   let lastTs = 0;
+  let lastRenderTs = 0;
+  let rafId = 0;
+
   function loop(ts) {
+    rafId = 0;
+    if (document.hidden) return;
+
     if (!lastTs) lastTs = ts;
+    if (ts - lastRenderTs < TARGET_FRAME_MS - 0.5) {
+      rafId = requestAnimationFrame(loop);
+      return;
+    }
+
     const dt = Math.min(0.05, (ts - lastTs) / 1000);
     lastTs = ts;
+    lastRenderTs = ts;
     update(dt);
     render();
-    requestAnimationFrame(loop);
+    rafId = requestAnimationFrame(loop);
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      lastTs = 0;
+      return;
+    }
+    lastTs = 0;
+    lastRenderTs = 0;
+    if (!rafId) rafId = requestAnimationFrame(loop);
+  });
 
   window.addEventListener('load', () => {
     updateHud();
     render();
-    requestAnimationFrame(loop);
+    if (!document.hidden && !rafId) rafId = requestAnimationFrame(loop);
   });
 })();
 </script>
