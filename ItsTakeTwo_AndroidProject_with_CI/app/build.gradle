@@ -10,27 +10,31 @@ android {
         applicationId "com.itstaketwo.snowball"
         minSdk 24
         targetSdk 34
-        versionCode 3
-        versionName "1.2"
+        versionCode 4
+        versionName "1.3"
+    }
+
+    signingConfigs {
+        snowduel {
+            // Stable public test key: allows future APK updates to install over this build.
+            // Replace with a private signing key before any Play Store publication.
+            storeFile file("snowduel-debug.keystore")
+            storePassword "snowduel123"
+            keyAlias "snowduel-debug"
+            keyPassword "snowduel123"
+            enableV1Signing true
+            enableV2Signing true
+        }
     }
 
     buildTypes {
         debug {
             minifyEnabled false
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.snowduel
         }
         release {
             minifyEnabled false
-            // Sideloadable release build. This uses the debug key only for testing;
-            // a Play Store release must use a private production signing key.
-            signingConfig signingConfigs.debug
-        }
-    }
-
-    signingConfigs {
-        debug {
-            enableV1Signing true
-            enableV2Signing true
+            signingConfig signingConfigs.snowduel
         }
     }
 }
