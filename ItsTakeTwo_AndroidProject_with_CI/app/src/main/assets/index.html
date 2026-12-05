@@ -139,18 +139,19 @@
       display: flex;
       flex-direction: row;
       align-items: center;
-      gap: clamp(24px, 2.6vw, 36px);
-      width: max-content;
-      max-width: 100%;
+      justify-content: space-between;
+      gap: 0;
+      width: 38%;
+      max-width: none;
       pointer-events: auto;
     }
     #ctrlP1, #ctrlP2 {
       position: absolute;
       left: 0;
       top: 0;
-      transform: translateX(-50%);
+      transform: none;
       justify-self: auto;
-      max-width: 48vw;
+      max-width: none;
     }
     /* Player 1: stick toward the outside, throw toward the arena.
        Player 2 mirrors that arrangement. */
@@ -479,13 +480,18 @@
     const groundY = oy + GROUND_Y * scale;
     const safeBottom = Math.max(8, Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-bottom')) || 8);
     const top = Math.min(groundY + 8, oy + arenaHeight - 104);
-    const left1 = ox + arenaWidth * 0.18;
-    const left2 = ox + arenaWidth * 0.82;
+    // Give each player a wide independent control lane. Stick stays at
+    // the outer edge; the large throw button sits much closer to center.
+    const laneWidth = arenaWidth * 0.38;
+    const left1 = ox + arenaWidth * 0.035;
+    const left2 = ox + arenaWidth * 0.585;
     const key = [rect.width, rect.height, rect.left, rect.top, scale, left1, left2, top, safeBottom].join('|');
     if (key === controlsLayoutKey) return;
     controlsLayoutKey = key;
     ctrlP1El.style.left = left1 + 'px';
     ctrlP2El.style.left = left2 + 'px';
+    ctrlP1El.style.width = laneWidth + 'px';
+    ctrlP2El.style.width = laneWidth + 'px';
     ctrlP1El.style.top = top + 'px';
     ctrlP2El.style.top = top + 'px';
   }
