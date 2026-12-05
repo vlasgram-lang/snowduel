@@ -139,7 +139,7 @@
       display: flex;
       flex-direction: row;
       align-items: center;
-      gap: clamp(8px, 1.4vw, 16px);
+      gap: clamp(12px, 1.8vw, 20px);
       width: max-content;
       max-width: 100%;
       pointer-events: auto;
@@ -479,8 +479,8 @@
     const groundY = oy + GROUND_Y * scale;
     const safeBottom = Math.max(8, Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-bottom')) || 8);
     const top = Math.min(groundY + 8, oy + arenaHeight - 104);
-    const left1 = ox + arenaWidth * 0.25;
-    const left2 = ox + arenaWidth * 0.75;
+    const left1 = ox + arenaWidth * 0.21;
+    const left2 = ox + arenaWidth * 0.79;
     const key = [rect.width, rect.height, rect.left, rect.top, scale, left1, left2, top, safeBottom].join('|');
     if (key === controlsLayoutKey) return;
     controlsLayoutKey = key;
@@ -497,7 +497,7 @@
   const DEVICE_MEMORY = navigator.deviceMemory || 4;
   const CPU_CORES = navigator.hardwareConcurrency || 4;
   const LOW_END_DEVICE = DEVICE_MEMORY <= 3 || CPU_CORES <= 4;
-  const MAX_RENDER_DPR = LOW_END_DEVICE ? 0.9 : 1.25;
+  const MAX_RENDER_DPR = LOW_END_DEVICE ? 0.78 : 1.0;
   const TARGET_FRAME_MS = LOW_END_DEVICE ? 1000 / 30 : 1000 / 60;
   document.documentElement.classList.toggle('low-end', LOW_END_DEVICE);
 
@@ -646,7 +646,7 @@
   let shakeAmp = 0;
   let hitStop = 0;
 
-  const snowflakes = Array.from({ length: LOW_END_DEVICE ? 28 : 48 }, () => ({
+  const snowflakes = Array.from({ length: LOW_END_DEVICE ? 18 : 32 }, () => ({
     x: Math.random() * VW,
     y: Math.random() * (GROUND_Y - 20),
     r: 1.5 + Math.random() * 4.5,
@@ -969,7 +969,8 @@
   // =========================================================================
   function spawnBurst(x, y, count, color = '#f4f8ff') {
     // Keep transient effects bounded on older tablets.
-    const allowed = Math.min(count, Math.max(0, 120 - particles.length));
+    const particleLimit = LOW_END_DEVICE ? 55 : 90;
+    const allowed = Math.min(count, Math.max(0, particleLimit - particles.length));
     for (let i = 0; i < allowed; i++) {
       const ang = Math.random() * Math.PI * 2;
       const spd = 80 + Math.random() * 320;
@@ -1139,7 +1140,8 @@
   // =========================================================================
   // RENDERING (REFERENCE-FAITHFUL STICKMEN #2 & #3)
   // =========================================================================
-  function drawBackground() {
+  function paintBackground(targetCtx) {
+    const ctx = targetCtx;
     const grad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
     grad.addColorStop(0, '#141932');
     grad.addColorStop(0.55, '#273257');
@@ -1186,6 +1188,17 @@
     gGrad.addColorStop(1, '#313c5e');
     ctx.fillStyle = gGrad;
     ctx.fillRect(0, GROUND_Y - 4, VW, VH - GROUND_Y + 4);
+  }
+
+
+  // Cache static scenery; redraw only moving gameplay elements each frame.
+  const backgroundCanvas = document.createElement('canvas');
+  backgroundCanvas.width = VW;
+  backgroundCanvas.height = VH;
+  const backgroundCtx = backgroundCanvas.getContext('2d');
+  paintBackground(backgroundCtx);
+  function drawBackground() {
+    ctx.drawImage(backgroundCanvas, 0, 0);
   }
 
   function drawStickman(pl) {
